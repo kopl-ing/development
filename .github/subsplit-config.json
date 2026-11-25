@@ -26,6 +26,11 @@
             "target": "git@github.com:kopl-ing/composer.git"
         },
         {
+            "name": "contact",
+            "directory": "k-extensions/contact",
+            "target": "git@github.com:kopl-ing/contact.git"
+        },
+        {
             "name": "demo",
             "directory": "k-extensions/demo",
             "target": "git@github.com:kopl-ing/demo.git"

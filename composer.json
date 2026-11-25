@@ -20,6 +20,7 @@
         "kopling/admin": "@dev",
         "kopling/auth-email-password": "@dev",
         "kopling/composer": "@dev",
+        "kopling/contact": "@dev",
         "kopling/core": "@dev",
         "kopling/demo": "@dev",
         "kopling/discussions": "@dev",
