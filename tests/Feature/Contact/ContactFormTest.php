@@ -186,3 +186,14 @@ it('keeps the original timestamp after an error, so a quick fix is not taken for
 
     expect(Message::count())->toBe(1);
 });
+
+it('focuses the thank-you block after an htmx send, but not on a later page load', function () {
+    $this->withHeader('HX-Request', 'true')
+        ->post('/contact', contactPost())
+        ->assertSee('autofocus', false);
+
+    $this->withoutHeader('HX-Request')
+        ->get('/contact')
+        ->assertSee('role="status"', false)
+        ->assertDontSee('autofocus', false);
+});
