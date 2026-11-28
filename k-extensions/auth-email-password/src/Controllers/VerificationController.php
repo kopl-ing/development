@@ -26,7 +26,7 @@ class VerificationController
         $data = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
 
         Person::where('email', $data['email'])->whereNotNull('password')->whereNull('email_verified_at')->first()
-            ?->notify(new VerifyEmailNotification());
+            ?->notify(new VerifyEmailNotification(VerifyEmailNotification::intendedPath()));
 
         return redirect()->route('kopling-core::community/verification.notice')
             ->with('status', __('kopling-auth-email-password::messages.verification_sent'))
@@ -35,8 +35,9 @@ class VerificationController
 
     /**
      * Doesn't sign the person in: the link could reach someone else's inbox, so it only proves the address.
+     * A signed `intended` path becomes where logging in leads, also in a browser that never saw the sign-up.
      */
-    public function verify(string $id, string $hash): RedirectResponse
+    public function verify(Request $request, string $id, string $hash): RedirectResponse
     {
         $person = Person::find($id);
         abort_unless($person !== null && $person->email !== null && hash_equals(sha1($person->email), $hash), 403);
@@ -44,6 +45,10 @@ class VerificationController
         if ($person->email_verified_at === null) {
             $person->forceFill(['email_verified_at' => now()])->save();
             event(new Verified($person));
+        }
+
+        if (VerifyEmailNotification::isLocalPath($intended = $request->query('intended'))) {
+            redirect()->setIntendedUrl(url($intended));
         }
 
         return redirect()->route('kopling-core::community/login')->with('status', __('kopling-auth-email-password::messages.email_verified'));

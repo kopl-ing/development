@@ -36,6 +36,39 @@ it('holds a new account back until its email is confirmed, then lets it sign in'
     $this->assertAuthenticatedAs($person->fresh());
 });
 
+it('brings someone back to the page they were headed for, also when they confirm in another browser', function () {
+    Notification::fake();
+
+    $this->withSession(['url.intended' => url('/some/page?x=1')]);
+    signUp($this);
+    $person = Person::where('email', 'sam@example.test')->firstOrFail();
+    $url = null;
+    Notification::assertSentTo($person, VerifyEmailNotification::class, function (VerifyEmailNotification $notification) use ($person, &$url) {
+        $url = $notification->url($person);
+
+        return $notification->intended === '/some/page?x=1';
+    });
+
+    $this->flushSession();
+    $this->get($url)->assertRedirect(url('/login'));
+    $this->post('/login', ['email' => 'sam@example.test', 'password' => 'correct-horse-battery'])->assertRedirect(url('/some/page?x=1'));
+});
+
+it('only carries a path on this site, and only a signed one', function () {
+    $this->withSession(['url.intended' => 'https://elsewhere.test/steal']);
+    $this->get('/');
+    expect(VerifyEmailNotification::intendedPath())->toBeNull()
+        ->and(VerifyEmailNotification::isLocalPath('//elsewhere.test'))->toBeFalse()
+        ->and(VerifyEmailNotification::isLocalPath('/\\elsewhere.test'))->toBeFalse()
+        ->and(VerifyEmailNotification::isLocalPath('/club/join/abc'))->toBeTrue();
+
+    $person = Person::create(['name' => 'Sam', 'email' => 'sam@example.test', 'password' => 'secret-password']);
+    $signed = (new VerifyEmailNotification('/fine'))->url($person);
+    $this->get(str_replace('intended=%2Ffine', 'intended=%2Fother', $signed))->assertForbidden();
+    $this->flushSession();
+    $this->get((new VerifyEmailNotification('//elsewhere.test'))->url($person))->assertRedirect(url('/login'))->assertSessionMissing('url.intended');
+});
+
 it('refuses a tampered or expired link', function () {
     $person = Person::create(['name' => 'Sam', 'email' => 'sam@example.test', 'password' => 'secret-password']);
     $valid = (new VerifyEmailNotification())->url($person);

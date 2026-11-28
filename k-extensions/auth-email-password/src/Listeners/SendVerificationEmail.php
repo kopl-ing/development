@@ -18,7 +18,7 @@ class SendVerificationEmail
             return;
         }
 
-        $person->notify(new VerifyEmailNotification());
+        $person->notify(new VerifyEmailNotification(VerifyEmailNotification::intendedPath()));
         session()->flash('verification_email', $person->email);
     }
 }
