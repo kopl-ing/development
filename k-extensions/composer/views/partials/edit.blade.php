@@ -28,7 +28,7 @@
         defaultMode: '{{ $defaultMode }}',
         dirty: {},
      }"
-     class="card bg-base-100 hair border border-base-300 rounded-box mb-4 shadow-sm">
+     class="card bg-base-100 border border-base-300 rounded-box mb-4 shadow-sm">
     <form hx-post="{{ route('kopling-core::community/compose.update', $moment) }}"
           hx-target="closest .card" hx-swap="outerHTML"
           class="divide-y divide-base-content/10">

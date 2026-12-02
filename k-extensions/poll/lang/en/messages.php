@@ -9,6 +9,7 @@ return [
     'option_placeholder' => 'Option',
     'option_needs_text_or_emoji' => 'Each option needs text, an emoji, or both.',
     'add_option' => 'Add option',
+    'remove_option' => 'Remove option',
     'multiple_choice' => 'Allow multiple choices',
     'max_choices' => 'Max choices',
     'closes_at' => 'Closes at',

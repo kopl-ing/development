@@ -222,3 +222,28 @@ it('deletes a tag and cascades its moment_tag rows', function () {
 
     expect(Tag::find($tag->id))->toBeNull();
 });
+
+it('rejects a tag color that is not a hex color', function (string $color) {
+    $operator = personWithManageTags();
+
+    $this->actingAs($operator)
+        ->post('/admin/tags', [
+            '_form' => 'modal-tag-create',
+            'name' => 'Styled',
+            'slug' => 'styled',
+            'color' => $color,
+        ])
+        ->assertSessionHasErrors('color');
+
+    expect(Tag::where('slug', 'styled')->exists())->toBeFalse();
+})->with(['red;background:url(//x.y/p)', 'red', '#12345g']);
+
+it('accepts a short and a long hex tag color', function (string $color) {
+    $operator = personWithManageTags();
+
+    $this->actingAs($operator)
+        ->post('/admin/tags', ['_form' => 'modal-tag-create', 'name' => 'Styled', 'slug' => 'styled', 'color' => $color])
+        ->assertSessionHasNoErrors();
+
+    expect(Tag::where('slug', 'styled')->value('color'))->toBe($color);
+})->with(['#0d9488', '#fff']);

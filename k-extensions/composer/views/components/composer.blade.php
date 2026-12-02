@@ -28,7 +28,7 @@
          }"
          @focusin="open = true"
          @htmx:after:request="if (($event.detail?.ctx?.response?.status ?? 500) < 400) { open = false; reset(); $refs.form.reset() }"
-         class="card bg-base-100 hair border border-base-300 rounded-box mb-4 shadow-sm">
+         class="card bg-base-100 border border-base-300 rounded-box mb-4 shadow-sm">
         <form x-ref="form"
               hx-post="{{ route('kopling-core::community/compose.store') }}"
               hx-target="#moments-feed"

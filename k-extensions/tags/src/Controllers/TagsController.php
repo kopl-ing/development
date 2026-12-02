@@ -80,7 +80,7 @@ class TagsController
         $merged = $this->manager->mergeModelValidationRules(Tag::class, [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('tags', 'slug')->ignore($tag)],
-            'color' => ['nullable', 'string', 'max:32'],
+            'color' => ['nullable', 'string', 'regex:/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],
             'icon' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'restricted' => ['boolean'],

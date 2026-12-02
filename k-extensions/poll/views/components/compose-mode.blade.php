@@ -34,6 +34,7 @@
                        placeholder="{{ __('kopling-poll::messages.option_placeholder') }}"
                        class="input input-sm w-full">
                 <button type="button" class="btn btn-ghost btn-sm btn-circle" x-show="totalRows > 2"
+                        aria-label="{{ __('kopling-poll::messages.remove_option') }}"
                         @click="totalRows--; $el.closest('[data-poll-option-row]').remove()">✕</button>
             </div>
         @endfor
@@ -45,6 +46,7 @@
                        placeholder="{{ __('kopling-poll::messages.option_placeholder') }}"
                        class="input input-sm w-full">
                 <button type="button" class="btn btn-ghost btn-sm btn-circle" x-show="totalRows > 2"
+                        aria-label="{{ __('kopling-poll::messages.remove_option') }}"
                         @click="totalRows--; rows.splice(rows.indexOf(row), 1)">✕</button>
             </div>
         </template>
